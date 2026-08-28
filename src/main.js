@@ -33,7 +33,7 @@ function createWindow() {
     minWidth: 720,
     minHeight: 600,
     frame: false,
-    backgroundColor: '#202020',
+    backgroundColor: '#0d0f14',
     titleBarStyle: 'hidden',
     icon: path.join(__dirname, '..', 'assets', 'icon.ico'),
     webPreferences: {

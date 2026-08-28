@@ -13,8 +13,9 @@ function log(msg) {
 
 function setStatus(text, state) {
   const pill = $('statusPill');
-  pill.textContent = text;
+  $('statusText').textContent = text;
   pill.className = 'pill' + (state ? ' ' + state : '');
+  document.body.classList.toggle('playing', state === 'active' && text === 'Đang phát');
 }
 
 async function loadDevices() {
@@ -66,8 +67,12 @@ function makeRadio(d, name, typeLabel) {
   const info = document.createElement('div');
   info.className = 'device-info';
   info.innerHTML = `<div class="device-name">${d.name}</div><div class="device-desc">${typeLabel}</div>`;
+  const dot = document.createElement('span');
+  dot.className = 'radio-dot';
   label.appendChild(input);
+  label.appendChild(makeDeviceIcon('speaker'));
   label.appendChild(info);
+  label.appendChild(dot);
   return label;
 }
 
@@ -86,9 +91,26 @@ function makeCheckbox(d) {
   const info = document.createElement('div');
   info.className = 'device-info';
   info.innerHTML = `<div class="device-name">${d.name}</div><div class="device-desc">Thiết bị phát</div>`;
+  const box = document.createElement('span');
+  box.className = 'check-box';
+  box.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg>';
   label.appendChild(input);
+  label.appendChild(makeDeviceIcon('headphone'));
   label.appendChild(info);
+  label.appendChild(box);
   return label;
+}
+
+const DEVICE_ICONS = {
+  speaker: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="12" cy="14.5" r="3.2"/><circle cx="12" cy="6.5" r="1.3"/></svg>',
+  headphone: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5z"/></svg>'
+};
+
+function makeDeviceIcon(kind) {
+  const span = document.createElement('span');
+  span.className = 'device-icon';
+  span.innerHTML = DEVICE_ICONS[kind] || DEVICE_ICONS.speaker;
+  return span;
 }
 
 $('btnRefresh').addEventListener('click', loadDevices);
