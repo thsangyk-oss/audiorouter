@@ -3,4 +3,7 @@ node_modules/
 .DS_Store
 helper/bin/
 helper/obj/
+helper/publish/
+helper/publish-trim/
+release/
 

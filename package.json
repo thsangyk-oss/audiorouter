@@ -1,1 +1,53 @@
-{"name":"audio-manager","version":"1.0.0","description":"Phát 1 nguồn âm thanh ra nhiều thiết bị Bluetooth cùng lúc (Windows 11)","main":"src/main.js","scripts":{"start":"electron .","pack":"electron-builder --win portable"},"devDependencies":{"electron":"^31.7.7"}}
+{
+  "name": "audio-manager",
+  "version": "1.1.0",
+  "description": "Phát 1 nguồn âm thanh ra nhiều thiết bị Bluetooth cùng lúc (Windows 11)",
+  "main": "src/main.js",
+  "author": "thsangyk-oss",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "helper": "cd helper && dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish",
+    "dist": "electron-builder --win nsis",
+    "pack": "electron-builder --dir"
+  },
+  "build": {
+    "appId": "com.thsangyk.audiomanager",
+    "productName": "Audio Manager",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "helper/publish/AudioRouter.exe",
+        "to": "helper/AudioRouter.exe"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Audio Manager",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^26.15.3"
+  }
+}

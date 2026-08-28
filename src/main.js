@@ -19,7 +19,12 @@ let routeProcess = null;
 let currentSession = null;
 
 function findHelper() {
+  // Packaged: helper nằm trong resources
+  const packaged = path.join(process.resourcesPath, 'helper', 'AudioRouter.exe');
+  if (app.isPackaged && fs.existsSync(packaged)) return packaged;
+  // Dev: helper build thường
   const candidates = [
+    path.join(__dirname, '..', 'helper', 'publish', 'AudioRouter.exe'),
     path.join(__dirname, '..', 'helper', 'bin', 'Release', 'net6.0-windows', 'AudioRouter.exe'),
     path.join(__dirname, '..', 'helper', 'bin', 'Debug', 'net6.0-windows', 'AudioRouter.exe'),
   ];
