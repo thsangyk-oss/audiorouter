@@ -130,6 +130,31 @@ html, body {
 .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: rgba(10, 132, 255, 0.35); }
 .muted { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
 
+/* ---- VB-CABLE banner ---- */
+.vbcable-banner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; margin-bottom: 14px;
+  background: linear-gradient(135deg, rgba(10, 132, 255, 0.12), rgba(125, 60, 255, 0.1));
+  border: 1px solid rgba(10, 132, 255, 0.3);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.vb-icon {
+  width: 26px; height: 26px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent); font-weight: 700; font-size: 14px;
+}
+.vb-text { flex: 1; font-size: 12px; color: var(--text); line-height: 1.45; }
+.vb-text b { color: var(--accent); }
+.vb-dismiss {
+  border: none; background: transparent; color: var(--muted);
+  font-size: 12px; cursor: pointer; padding: 4px 8px; border-radius: 6px;
+}
+.vb-dismiss:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+.btn.small { padding: 6px 12px; font-size: 12px; flex-shrink: 0; }
+
 /* ---- Device list ---- */
 .device-list { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
 .device-item {
@@ -156,6 +181,8 @@ html, body {
   transition: all 0.15s;
 }
 .device-item.selected .device-icon { background: var(--accent-soft); color: var(--accent); }
+.device-item .device-icon.virtual-icon { background: rgba(125, 60, 255, 0.18); color: #b98cff; }
+.device-item.selected .device-icon.virtual-icon { background: rgba(125, 60, 255, 0.3); color: #c9a6ff; }
 .device-info { flex: 1; min-width: 0; }
 .device-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .device-desc { font-size: 11px; color: var(--muted); margin-top: 1px; }

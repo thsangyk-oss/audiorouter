@@ -25,10 +25,12 @@ async function loadDevices() {
     renderLists();
     setStatus('Sẵn sàng');
     log(`Tìm thấy ${devices.renders.length} thiết bị phát.`);
-    // Tự động chọn nguồn đầu tiên (đang phát)
+    // Tự động chọn nguồn: ưu tiên thiết bị ảo (nếu có), rồi thiết bị đầu tiên
     if (devices.renders.length > 0 && !sourceId) {
-      sourceId = devices.renders[0].id;
+      const virt = devices.renders.find(d => isVirtualDevice(d.name));
+      sourceId = (virt || devices.renders[0]).id;
       renderSourceList(); // refresh để hiển thị selection
+      if (virt) log(`Đã chọn nguồn ảo: ${virt.name}. Hãy phát nhạc vào thiết bị này.`);
     }
   } catch (err) {
     setStatus('Lỗi', 'error');
@@ -36,17 +38,39 @@ async function loadDevices() {
   }
 }
 
+function isVirtualDevice(name) {
+  const n = (name || '').toLowerCase();
+  return n.includes('cable') || n.includes('virtual') || n.includes('voicemeeter');
+}
+
 function renderLists() {
   renderSourceList();
   const out = $('outputList');
   out.innerHTML = '';
   devices.renders.forEach(d => out.appendChild(makeCheckbox(d)));
+  updateVbCableBanner();
 }
 
 function renderSourceList() {
   const src = $('sourceList');
   src.innerHTML = '';
-  devices.renders.forEach(d => src.appendChild(makeRadio(d, 'source', 'Loa/Tai nghe')));
+  // Thiết bị ảo xếp đầu để dễ chọn
+  const sorted = [...devices.renders].sort((a, b) => {
+    const av = isVirtualDevice(a.name) ? 0 : 1;
+    const bv = isVirtualDevice(b.name) ? 0 : 1;
+    return av - bv;
+  });
+  sorted.forEach(d => {
+    const virt = isVirtualDevice(d.name);
+    src.appendChild(makeRadio(d, 'source', virt ? 'Nguồn ảo' : 'Loa/Tai nghe'));
+  });
+}
+
+function updateVbCableBanner() {
+  const banner = $('vbcableBanner');
+  if (!banner) return;
+  const hasVirtual = devices.renders.some(d => isVirtualDevice(d.name));
+  banner.style.display = hasVirtual ? 'none' : 'flex';
 }
 
 function makeRadio(d, name, typeLabel) {
@@ -67,10 +91,11 @@ function makeRadio(d, name, typeLabel) {
   const info = document.createElement('div');
   info.className = 'device-info';
   info.innerHTML = `<div class="device-name">${d.name}</div><div class="device-desc">${typeLabel}</div>`;
+  const virt = isVirtualDevice(d.name);
   const dot = document.createElement('span');
   dot.className = 'radio-dot';
   label.appendChild(input);
-  label.appendChild(makeDeviceIcon('speaker'));
+  label.appendChild(makeDeviceIcon(virt ? 'virtual' : 'speaker'));
   label.appendChild(info);
   label.appendChild(dot);
   return label;
@@ -95,7 +120,7 @@ function makeCheckbox(d) {
   box.className = 'check-box';
   box.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 7"/></svg>';
   label.appendChild(input);
-  label.appendChild(makeDeviceIcon('headphone'));
+  label.appendChild(makeDeviceIcon(isVirtualDevice(d.name) ? 'virtual' : 'headphone'));
   label.appendChild(info);
   label.appendChild(box);
   return label;
@@ -103,12 +128,13 @@ function makeCheckbox(d) {
 
 const DEVICE_ICONS = {
   speaker: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><circle cx="12" cy="14.5" r="3.2"/><circle cx="12" cy="6.5" r="1.3"/></svg>',
-  headphone: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5z"/></svg>'
+  headphone: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5z"/></svg>',
+  virtual: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 12h2M15 12h2"/><path d="M9.5 4.5 12 2l2.5 2.5"/><path d="M9.5 19.5 12 22l2.5-2.5"/></svg>'
 };
 
 function makeDeviceIcon(kind) {
   const span = document.createElement('span');
-  span.className = 'device-icon';
+  span.className = 'device-icon' + (kind === 'virtual' ? ' virtual-icon' : '');
   span.innerHTML = DEVICE_ICONS[kind] || DEVICE_ICONS.speaker;
   return span;
 }
@@ -165,6 +191,8 @@ document.querySelectorAll('.tb-btn').forEach(btn => {
 
 $('btnMixer').addEventListener('click', () => window.audioManager.openVolumeMixer());
 $('btnClearLog').addEventListener('click', () => { $('log').textContent = ''; });
+$('btnVbCable').addEventListener('click', () => window.audioManager.openVbCableDownload());
+$('btnVbDismiss').addEventListener('click', () => { $('vbcableBanner').style.display = 'none'; });
 
 // Phím tắt trong app: Ctrl+Shift+V mở Volume Mixer
 window.addEventListener('keydown', (e) => {

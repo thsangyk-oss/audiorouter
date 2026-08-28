@@ -158,3 +158,6 @@ const { globalShortcut } = require('electron');
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });
 
 ipcMain.handle('system:open-volume-mixer', () => { openVolumeMixer(); return { ok: true }; });
+
+// Mở trang tải VB-CABLE (thiết bị âm thanh ảo miễn phí)
+ipcMain.handle('system:open-vbcable-download', () => { shell.openExternal('https://vb-audio.com/Cable/'); return { ok: true }; });
