@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -117,3 +117,17 @@ ipcMain.on('window:maximize', () => {
   win.isMaximized() ? win.unmaximize() : win.maximize();
 });
 ipcMain.on('window:close', () => { killRoute(); win && win.close(); });
+
+function openVolumeMixer() {
+  // Windows 11: trang App volume & device preferences trong Settings
+  shell.openExternal('ms-settings:apps-volume');
+}
+
+// Global shortcut: Ctrl+Shift+V mở Volume Mixer
+const { globalShortcut } = require('electron');
+app.whenReady().then(() => {
+  globalShortcut.register('Control+Shift+V', openVolumeMixer);
+});
+app.on('will-quit', () => { globalShortcut.unregisterAll(); });
+
+ipcMain.handle('system:open-volume-mixer', () => { openVolumeMixer(); return { ok: true }; });

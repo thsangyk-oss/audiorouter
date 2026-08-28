@@ -159,7 +159,16 @@ document.querySelectorAll('.tb-btn').forEach(btn => {
     if (id === 'btnMin') window.audioManager.windowControl.minimize();
     if (id === 'btnMax') window.audioManager.windowControl.maximize();
     if (id === 'btnClose') window.audioManager.windowControl.close();
+    if (id === 'btnMixer') window.audioManager.openVolumeMixer();
   });
+});
+
+// Phím tắt trong app: Ctrl+Shift+V mở Volume Mixer
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && (e.key === 'V' || e.key === 'v')) {
+    e.preventDefault();
+    window.audioManager.openVolumeMixer();
+  }
 });
 
 // Tự động tải khi mở

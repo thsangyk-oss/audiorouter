@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('audioManager', {
   stopRoute: () => ipcRenderer.invoke('route:stop'),
   onRouteLog: (cb) => ipcRenderer.on('route:log', (_, msg) => cb(msg)),
   onRouteStopped: (cb) => ipcRenderer.on('route:stopped', (_, info) => cb(info)),
+  openVolumeMixer: () => ipcRenderer.invoke('system:open-volume-mixer'),
   windowControl: {
     minimize: () => ipcRenderer.send('window:minimize'),
     maximize: () => ipcRenderer.send('window:maximize'),

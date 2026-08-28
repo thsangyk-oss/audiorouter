@@ -69,6 +69,8 @@ html, body {
   transition: background 0.15s;
 }
 .tb-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.tb-btn.wide { width: 44px; color: var(--muted); }
+.tb-btn.wide:hover { color: var(--accent); background: var(--accent-soft); }
 .tb-btn.close:hover { background: #e81123; color: white; }
 
 /* ---- Layout ---- */
