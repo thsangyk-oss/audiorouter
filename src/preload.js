@@ -1,0 +1,15 @@
+// Tiêu đề phát trong app
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('audioManager', {
+  listDevices: () => ipcRenderer.invoke('devices:list'),
+  startRoute: (sourceId, destIds) => ipcRenderer.invoke('route:start', { sourceId, destIds }),
+  stopRoute: () => ipcRenderer.invoke('route:stop'),
+  onRouteLog: (cb) => ipcRenderer.on('route:log', (_, msg) => cb(msg)),
+  onRouteStopped: (cb) => ipcRenderer.on('route:stopped', (_, info) => cb(info)),
+  windowControl: {
+    minimize: () => ipcRenderer.send('window:minimize'),
+    maximize: () => ipcRenderer.send('window:maximize'),
+    close: () => ipcRenderer.send('window:close'),
+  }
+});

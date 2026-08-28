@@ -1,0 +1,1 @@
+{"name":"audio-manager","version":"1.0.0","description":"Phát 1 nguồn âm thanh ra nhiều thiết bị Bluetooth cùng lúc (Windows 11)","main":"src/main.js","scripts":{"start":"electron .","pack":"electron-builder --win portable"},"devDependencies":{"electron":"^31.7.7"}}
