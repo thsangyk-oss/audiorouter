@@ -158,10 +158,13 @@ document.querySelectorAll('.tb-btn').forEach(btn => {
     const id = btn.id;
     if (id === 'btnMin') window.audioManager.windowControl.minimize();
     if (id === 'btnMax') window.audioManager.windowControl.maximize();
+    if (id === 'btnTray') window.audioManager.windowControl.hideToTray();
     if (id === 'btnClose') window.audioManager.windowControl.close();
-    if (id === 'btnMixer') window.audioManager.openVolumeMixer();
   });
 });
+
+$('btnMixer').addEventListener('click', () => window.audioManager.openVolumeMixer());
+$('btnClearLog').addEventListener('click', () => { $('log').textContent = ''; });
 
 // Phím tắt trong app: Ctrl+Shift+V mở Volume Mixer
 window.addEventListener('keydown', (e) => {

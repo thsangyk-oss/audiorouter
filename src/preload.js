@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('audioManager', {
   windowControl: {
     minimize: () => ipcRenderer.send('window:minimize'),
     maximize: () => ipcRenderer.send('window:maximize'),
+    hideToTray: () => ipcRenderer.send('window:hide-to-tray'),
     close: () => ipcRenderer.send('window:close'),
   }
 });

@@ -73,41 +73,49 @@ html, body {
 .tb-btn.wide:hover { color: var(--accent); background: var(--accent-soft); }
 .tb-btn.close:hover { background: #e81123; color: white; }
 
-/* ---- Layout ---- */
+/* ---- Layout (no page scroll) ---- */
 .container {
   position: relative; z-index: 1;
-  padding: 22px 26px 20px;
+  padding: 18px 26px 16px;
   height: calc(100% - 44px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
-.hero { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.hero { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; flex-shrink: 0; }
 .hero-icon {
-  width: 48px; height: 48px; flex-shrink: 0;
+  width: 44px; height: 44px; flex-shrink: 0;
   display: grid; place-items: center;
-  border-radius: 14px;
+  border-radius: 12px;
   background: linear-gradient(135deg, rgba(76, 194, 255, 0.25), rgba(125, 60, 255, 0.25));
   border: 1px solid var(--border-strong);
   color: var(--accent);
 }
-.hero h1 { margin: 0 0 4px; font-size: 22px; font-weight: 650; letter-spacing: -0.2px; }
-.hero p { margin: 0; color: var(--muted); font-size: 13px; }
+.hero h1 { margin: 0 0 3px; font-size: 19px; font-weight: 650; letter-spacing: -0.2px; }
+.hero p { margin: 0; color: var(--muted); font-size: 12.5px; }
 
 /* ---- Cards (glass) ---- */
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 16px;
-  margin-bottom: 18px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+  flex: 1;
+  min-height: 0;
 }
 .card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px;
+  padding: 14px 16px;
   backdrop-filter: blur(24px);
   box-shadow: var(--shadow);
   transition: border-color 0.2s;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 .card:hover { border-color: var(--border-strong); }
 .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
@@ -123,13 +131,14 @@ html, body {
 .muted { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
 
 /* ---- Device list ---- */
-.device-list { display: flex; flex-direction: column; gap: 8px; max-height: 268px; overflow-y: auto; padding-right: 2px; }
+.device-list { display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 2px; }
 .device-item {
   display: flex; align-items: center; gap: 12px;
-  padding: 11px 13px; border-radius: var(--radius-sm);
+  padding: 8px 12px; border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid transparent;
   cursor: pointer; transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  flex-shrink: 0;
 }
 .device-item:hover { background: var(--card-hover); }
 .device-item:active { transform: scale(0.985); }
@@ -178,10 +187,10 @@ html, body {
 .device-item.selected .check-box svg { opacity: 1; transform: scale(1); }
 
 /* ---- Controls ---- */
-.controls { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+.controls { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; flex-shrink: 0; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 9px 20px; font-size: 13px; font-weight: 600; font-family: var(--font);
+  padding: 8px 16px; font-size: 13px; font-weight: 600; font-family: var(--font);
   border-radius: var(--radius-sm);
   border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text);
   cursor: pointer; transition: all 0.18s;
@@ -227,20 +236,33 @@ body.playing .eq { display: inline-flex; }
 .eq span:nth-child(4) { height: 80%; animation-delay: 0.45s; }
 @keyframes eq { 0%, 100% { transform: scaleY(0.4); } 50% { transform: scaleY(1); } }
 
-/* ---- Log ---- */
+/* ---- Log (fixed compact height) ---- */
 .log {
   background: rgba(0, 0, 0, 0.35);
   border: 1px solid var(--border); border-radius: var(--radius);
   overflow: hidden; backdrop-filter: blur(12px);
+  flex: 0 0 150px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .log-header {
   display: flex; align-items: center; gap: 8px;
-  padding: 9px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+  padding: 7px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
   color: var(--muted); border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.03);
+  flex-shrink: 0;
 }
+.log-clear {
+  margin-left: auto;
+  border: none; background: transparent; color: var(--muted);
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  cursor: pointer; padding: 2px 8px; border-radius: 6px;
+  transition: all 0.15s;
+}
+.log-clear:hover { background: rgba(255, 69, 58, 0.15); color: #ff8a80; }
 .log-body {
-  height: 104px; padding: 10px 14px; overflow-y: auto; margin: 0;
-  font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; color: #b8c0cc; white-space: pre-wrap;
+  flex: 1; min-height: 0; padding: 8px 14px; overflow-y: auto; margin: 0;
+  font-family: "Cascadia Code", Consolas, monospace; font-size: 11.5px; color: #b8c0cc; white-space: pre-wrap;
 }
 
 /* ---- Scrollbar ---- */

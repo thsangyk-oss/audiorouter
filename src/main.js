@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu } = require('electron');
 const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -13,6 +13,7 @@ process.on('unhandledRejection', (err) => {
 });
 
 let win = null;
+let tray = null;
 let helperPath = null;
 let routeProcess = null;
 let currentSession = null;
@@ -43,12 +44,22 @@ function createWindow() {
     },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  // Ẩn vào khay hệ thống khi bấm nút ẩn (hoặc đóng/X cũng ẩn vào tray)
+  win.on('close', (e) => {
+    if (!app.isQuiting) {
+      e.preventDefault();
+      win.hide();
+    }
+  });
   win.on('closed', () => { win = null; });
 }
 
 app.whenReady().then(() => {
   helperPath = findHelper();
   createWindow();
+  createTray();
+  globalShortcut.register('Control+Shift+V', openVolumeMixer);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 
@@ -111,12 +122,26 @@ ipcMain.handle('route:stop', async () => {
   return { ok: true };
 });
 
+ipcMain.on('window:close', () => { killRoute(); app.isQuiting = true; win && win.close(); });
+ipcMain.on('window:hide-to-tray', () => { win && win.hide(); });
 ipcMain.on('window:minimize', () => win && win.minimize());
 ipcMain.on('window:maximize', () => {
   if (!win) return;
   win.isMaximized() ? win.unmaximize() : win.maximize();
 });
-ipcMain.on('window:close', () => { killRoute(); win && win.close(); });
+
+function createTray() {
+  tray = new Tray(path.join(__dirname, '..', 'assets', 'icon.ico'));
+  tray.setToolTip('Audio Router');
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Mở Audio Router', click: () => { win ? (win.show(), win.focus()) : createWindow(); } },
+    { label: 'Mở Volume Mixer', click: openVolumeMixer },
+    { type: 'separator' },
+    { label: 'Thoát', click: () => { app.isQuiting = true; killRoute(); app.quit(); } },
+  ]));
+  tray.on('click', () => { if (win) { win.show(); win.focus(); } });
+  tray.on('double-click', () => { if (win) { win.show(); win.focus(); } });
+}
 
 function openVolumeMixer() {
   // Windows 11: trang App volume & device preferences trong Settings
@@ -125,9 +150,6 @@ function openVolumeMixer() {
 
 // Global shortcut: Ctrl+Shift+V mở Volume Mixer
 const { globalShortcut } = require('electron');
-app.whenReady().then(() => {
-  globalShortcut.register('Control+Shift+V', openVolumeMixer);
-});
 app.on('will-quit', () => { globalShortcut.unregisterAll(); });
 
 ipcMain.handle('system:open-volume-mixer', () => { openVolumeMixer(); return { ok: true }; });
